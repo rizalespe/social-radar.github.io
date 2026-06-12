@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Radar</title>
+  <meta name="description" content="Social Radar helps organizations monitor and analyze their digital presence across social media and online platforms. Listen, Analyze, Act." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #1a3a6b;
+      --blue: #2563eb;
+      --blue-light: #3b82f6;
+      --sky: #dbeafe;
+      --white: #ffffff;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-500: #64748b;
+      --gray-700: #334155;
+      --radius: 14px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--white);
+      color: var(--gray-700);
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 5%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      height: 64px;
+    }
+
+    nav img.nav-logo { height: 40px; display: block; }
+
+    .nav-center { justify-self: center; display: flex; align-items: center; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-links.left { justify-self: end; padding-right: var(--nav-gap, 32px); }
+    .nav-links.right { justify-self: start; padding-left: var(--nav-gap, 32px); }
+
+    .nav-links a {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--gray-700);
+      text-decoration: none;
+      transition: color 0.2s;
+      padding: 8px 18px;
+    }
+
+    .nav-links a:hover { color: var(--blue); }
+
+    nav .nav-cta {
+      background: var(--blue);
+      color: var(--white);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 9px 22px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+    nav .nav-cta:hover { background: var(--navy); transform: translateY(-1px); }
+
+    /* ── TWEAKS PANEL ── */
+    .twk-panel {
+      position: fixed; right: 16px; bottom: 16px; z-index: 9999; width: 264px;
+      background: rgba(250,250,252,0.86);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      backdrop-filter: blur(20px) saturate(160%);
+      border: 0.5px solid rgba(0,0,0,0.08); border-radius: 14px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+      font-family: 'Inter', sans-serif; color: var(--navy);
+      display: none; overflow: hidden;
+    }
+    .twk-panel.open { display: block; }
+    .twk-hd {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-bottom: 0.5px solid rgba(0,0,0,0.07);
+      font-size: 0.82rem; font-weight: 700;
+    }
+    .twk-x {
+      appearance: none; border: 0; background: transparent; cursor: pointer;
+      font-size: 0.8rem; color: var(--gray-500); padding: 2px 6px; border-radius: 6px;
+    }
+    .twk-x:hover { background: rgba(0,0,0,0.06); }
+    .twk-body { padding: 14px; }
+    .twk-row { display: flex; flex-direction: column; gap: 8px; }
+    .twk-lbl { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; }
+    .twk-val { color: var(--blue); font-variant-numeric: tabular-nums; }
+    .twk-slider { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    .twk-hint { font-size: 0.7rem; color: var(--gray-500); margin-top: 10px; line-height: 1.45; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: calc(100vh - 64px);
+      background: linear-gradient(135deg, #f0f6ff 0%, #ffffff 55%, #eff6ff 100%);
+      display: flex;
+      align-items: center;
+      padding: 72px 5%;
+      gap: 48px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -120px;
+      right: -120px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(37,99,235,0.08) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .hero-text { width: 46%; max-width: 560px; flex-shrink: 0; position: relative; z-index: 2; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--sky);
+      color: var(--blue);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 24px;
+    }
+
+    .hero-badge span.dot {
+      width: 7px; height: 7px;
+      background: var(--blue-light);
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 5vw, 3.6rem);
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.15;
+      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--blue) 0%, #60a5fa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--gray-500);
+      margin-bottom: 36px;
+      max-width: 460px;
+    }
+
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .btn-primary {
+      background: var(--blue);
+      color: var(--white);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 13px 28px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 14px rgba(37,99,235,0.35);
+    }
+    .btn-primary:hover { background: var(--navy); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37,99,235,0.4); }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--navy);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 13px 28px;
+      border-radius: 10px;
+      text-decoration: none;
+      border: 1.5px solid var(--gray-200);
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .btn-secondary:hover { border-color: var(--blue-light); transform: translateY(-2px); }
+
+    .hero-visual {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+    }
+
+    .hero-browser {
+      width: 100%;
+      max-width: 620px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      box-shadow: 0 30px 70px rgba(26,58,107,0.28);
+      transform: perspective(1800px) rotateY(-9deg) rotateX(3deg);
+      transition: transform 0.4s ease;
+    }
+
+    .hero-visual:hover .hero-browser {
+      transform: perspective(1800px) rotateY(-4deg) rotateX(1deg);
+    }
+
+    .hero-browser-bar {
+      height: 34px;
+      background: var(--gray-100);
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      padding-left: 16px;
+      gap: 7px;
+    }
+
+    .hero-browser-bar span {
+      width: 11px; height: 11px; border-radius: 50%;
+      display: inline-block;
+    }
+
+    .hero-browser img { width: 100%; display: block; }
+
+    .hero-mascot {
+      width: clamp(110px, 12vw, 150px);
+      filter: drop-shadow(0 16px 30px rgba(26,58,107,0.25));
+      display: block;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-16px); }
+    }
+
+    .mascot-wrapper {
+      position: absolute;
+      bottom: -10px;
+      left: -36px;
+      z-index: 3;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .speech-bubble {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-58%);
+      background: var(--white);
+      border: 2px solid var(--blue);
+      border-radius: 18px;
+      padding: 12px 16px;
+      width: 190px;
+      max-width: 220px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--navy);
+      line-height: 1.4;
+      box-shadow: 0 6px 24px rgba(37,99,235,0.15);
+      white-space: normal;
+      text-align: center;
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      right: 48px;
+      width: 16px;
+      height: 16px;
+      background: var(--white);
+      border-right: 2px solid var(--blue);
+      border-bottom: 2px solid var(--blue);
+      transform: rotate(35deg) skewY(10deg);
+      border-radius: 0 0 4px 0;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 32px;
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid var(--gray-200);
+    }
+
+    .stat-item { display: flex; flex-direction: column; gap: 2px; }
+    .stat-num { font-size: 1.6rem; font-weight: 800; color: var(--navy); }
+    .stat-label { font-size: 0.8rem; color: var(--gray-500); font-weight: 500; }
+
+    /* ── SECTION COMMON ── */
+    section { padding: 88px 5%; }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .section-subtitle {
+      font-size: 1.05rem;
+      color: var(--gray-500);
+      max-width: 520px;
+    }
+
+    .section-header { margin-bottom: 56px; }
+    .section-header.center { text-align: center; }
+    .section-header.center .section-subtitle { margin: 0 auto; }
+
+    /* ── FEATURES ── */
+    .features { background: var(--gray-50); }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(37,99,235,0.1);
+      border-color: var(--blue-light);
+    }
+
+    .feature-icon {
+      width: 52px; height: 52px;
+      background: var(--sky);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+    }
+
+    .feature-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .feature-card p {
+      font-size: 0.92rem;
+      color: var(--gray-500);
+      line-height: 1.65;
+    }
+
+    /* ── SCREENSHOTS ── */
+    .screenshots { background: var(--white); }
+
+    .screenshots-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1.5px solid var(--gray-200);
+      background: var(--white);
+      color: var(--gray-500);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover, .tab-btn.active {
+      background: var(--blue);
+      color: var(--white);
+      border-color: var(--blue);
+    }
+
+    .screenshot-display {
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.04), 0 20px 60px rgba(26,58,107,0.15);
+      border: 1px solid var(--gray-200);
+      position: relative;
+    }
+
+    .screenshot-display::before {
+      content: '';
+      display: block;
+      height: 36px;
+      background: var(--gray-100);
+      border-bottom: 1px solid var(--gray-200);
+      background-image: radial-gradient(circle, #cbd5e1 4px, transparent 4px),
+                        radial-gradient(circle, #cbd5e1 4px, transparent 4px),
+                        radial-gradient(circle, #cbd5e1 4px, transparent 4px);
+      background-size: 14px 14px;
+      background-position: 14px 50%, 32px 50%, 50px 50%;
+      background-repeat: no-repeat;
+    }
+
+    .screenshot-img {
+      width: 100%;
+      display: none;
+    }
+
+    .screenshot-img.active { display: block; }
+
+    /* ── HOW IT WORKS ── */
+    .how-it-works { background: var(--gray-50); }
+
+    .steps { display: flex; gap: 0; position: relative; }
+
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 28px;
+      left: calc(16.6% + 28px);
+      right: calc(16.6% + 28px);
+      height: 2px;
+      background: var(--gray-200);
+      z-index: 0;
+    }
+
+    .step {
+      flex: 1;
+      text-align: center;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-num {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 2px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--gray-500);
+      margin: 0 auto 20px;
+      transition: all 0.2s;
+    }
+
+    .step:hover .step-num {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: var(--white);
+    }
+
+    .step h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .step p { font-size: 0.88rem; color: var(--gray-500); line-height: 1.6; }
+
+    /* ── PLATFORMS ── */
+    .platforms { background: var(--white); text-align: center; }
+
+    .platform-logos {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 40px;
+    }
+
+    .platform-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: 100px;
+      padding: 10px 22px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      transition: all 0.2s;
+    }
+
+    .platform-chip:hover { border-color: var(--blue-light); color: var(--blue); background: var(--sky); }
+    .platform-chip .icon { font-size: 1.3rem; }
+
+    /* ── CTA ── */
+    .cta-section {
+      background: linear-gradient(135deg, var(--navy) 0%, #1e4d8c 100%);
+      text-align: center;
+      padding: 100px 5%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: -80px; left: 50%; transform: translateX(-50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .cta-section h2 {
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+      position: relative;
+    }
+
+    .cta-section p {
+      font-size: 1.05rem;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 36px;
+      position: relative;
+    }
+
+    .cta-section .btn-primary {
+      background: var(--white);
+      color: var(--navy);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      position: relative;
+    }
+
+    .cta-section .btn-primary:hover { background: var(--sky); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--navy);
+      color: rgba(255,255,255,0.6);
+      padding: 40px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    footer img { height: 30px; opacity: 0.85; filter: brightness(10); }
+
+    footer p { font-size: 0.85rem; }
+
+    footer .footer-tagline {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav .nav-links { display: none; }
+
+      .hero { flex-direction: column; text-align: center; padding: 56px 5% 90px; }
+      .hero-text { width: 100%; max-width: 100%; }
+      .hero p { margin: 0 auto 36px; }
+      .hero-actions { justify-content: center; }
+      .hero-stats { justify-content: center; }
+      .hero-visual { order: 2; width: 100%; padding-bottom: 30px; }
+      .hero-browser { transform: none; max-width: 100%; }
+      .hero-visual:hover .hero-browser { transform: none; }
+      .mascot-wrapper { left: -8px; bottom: -24px; }
+      .hero-mascot { width: 92px; }
+      .speech-bubble { max-width: 180px; font-size: 0.76rem; }
+
+      .steps { flex-direction: column; gap: 32px; }
+      .steps::before { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-links left">
+    <a href="#features">Features</a>
+    <a href="#product">Product</a>
+  </div>
+  <a href="#" class="nav-center"><img src="assets/logo-v2.png" alt="Social Radar" class="nav-logo" /></a>
+  <div class="nav-links right">
+    <a href="#how">How It Works</a>
+    <a href="#platforms">Platforms</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+<h1>
+      Your <span>Social Intelligence</span> Command Center
+    </h1>
+    <p>
+      Track mentions, measure engagement, and detect emerging issues across social media and digital platforms — all in one powerful dashboard.
+    </p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">Request a Demo</a>
+      <a href="#product" class="btn-secondary">See it in action &darr;</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-num">10K+</span>
+        <span class="stat-label">Posts analyzed daily</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">Real-time</span>
+        <span class="stat-label">Mention alerts</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">360°</span>
+        <span class="stat-label">Sentiment view</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-browser">
+      <div class="hero-browser-bar">
+        <span style="background:#f87171"></span>
+        <span style="background:#fbbf24"></span>
+        <span style="background:#34d399"></span>
+      </div>
+      <img src="assets/screenshot-dashboard.png" alt="Social Radar dashboard" />
+    </div>
+    <div class="mascot-wrapper">
+      <div class="speech-bubble">I read 10,000 posts so you only read one report.</div>
+      <img src="assets/social-radar-mascot-removebg-preview.png" alt="Social Radar Mascot" class="hero-mascot" />
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-header center">
+    <p class="section-label">What We Offer</p>
+    <h2 class="section-title">Everything you need to stay informed</h2>
+    <p class="section-subtitle">From live monitoring to deep analytics, Social Radar gives your team a complete picture of your digital landscape.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">📡</div>
+      <h3>Executive Dashboard</h3>
+      <p>Get a bird's-eye view of mentions, engagement targets, active alerts, and crisis indicators — refreshed in real time.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Multi-Platform Analytics</h3>
+      <p>Deep-dive into your Instagram, TikTok, and YouTube performance. See top posts, likes, comments, reach, and sentiment at a glance.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔍</div>
+      <h3>Media Monitoring</h3>
+      <p>Track every mention of your brand or keyword across the web. Filter by category, source, sentiment, and date range with ease.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🧠</div>
+      <h3>Entities &amp; Topic Graph</h3>
+      <p>Discover trending topics, key figures, and the relationships between them — visualized as an interactive knowledge graph.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🚨</div>
+      <h3>Crisis Detection</h3>
+      <p>Stay ahead of issues. Our threat-level indicator monitors negative sentiment spikes and surfaces alerts before they escalate.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📋</div>
+      <h3>Automated Reports</h3>
+      <p>Generate comprehensive analytics reports for stakeholders with one click — no manual data wrangling required.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT SCREENSHOTS -->
+<section class="screenshots" id="product">
+  <div class="section-header">
+    <p class="section-label">Product Tour</p>
+    <h2 class="section-title">Built for clarity, designed to act fast</h2>
+    <p class="section-subtitle">Navigate the full product with the tabs below.</p>
+  </div>
+
+  <div class="screenshots-tabs">
+    <button class="tab-btn active" onclick="showTab(0)">Dashboard</button>
+    <button class="tab-btn" onclick="showTab(1)">Analytics</button>
+    <button class="tab-btn" onclick="showTab(2)">Media Summary</button>
+    <button class="tab-btn" onclick="showTab(3)">Mentions</button>
+    <button class="tab-btn" onclick="showTab(4)">Entity Graph</button>
+  </div>
+
+  <div class="screenshot-display">
+    <img src="assets/screenshot-dashboard.png" alt="Executive Dashboard" class="screenshot-img active" />
+    <img src="assets/screenshot-instagram.png" alt="Instagram Analytics" class="screenshot-img" />
+    <img src="assets/screenshot-media.png" alt="Media Summary" class="screenshot-img" />
+    <img src="assets/screenshot-mentions.png" alt="Mentions List" class="screenshot-img" />
+    <img src="assets/screenshot-graph.png" alt="Entity & Topic Graph" class="screenshot-img" />
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how">
+  <div class="section-header center">
+    <p class="section-label">How It Works</p>
+    <h2 class="section-title">Three steps to full visibility</h2>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Connect Your Channels</h3>
+      <p>Link your Instagram, TikTok, YouTube accounts and set your monitoring keywords in minutes.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>We Listen &amp; Analyze</h3>
+      <p>Social Radar continuously crawls posts, mentions, and articles — scoring sentiment and surfacing trends automatically.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>You Act with Confidence</h3>
+      <p>Use the executive dashboard and alerts to respond quickly, report clearly, and make data-backed decisions.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PLATFORMS -->
+<section class="platforms" id="platforms">
+  <div class="section-header center">
+    <p class="section-label">Coverage</p>
+    <h2 class="section-title">All the platforms that matter</h2>
+    <p class="section-subtitle">Social Radar monitors across social networks, search engines, and online media.</p>
+  </div>
+  <div class="platform-logos">
+    <div class="platform-chip"><span class="icon">📸</span> Instagram</div>
+    <div class="platform-chip"><span class="icon">🎵</span> TikTok</div>
+    <div class="platform-chip"><span class="icon">▶️</span> YouTube</div>
+    <div class="platform-chip"><span class="icon">🔍</span> Google News</div>
+    <div class="platform-chip"><span class="icon">🌐</span> Online Media</div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <h2>Ready to take control of your digital narrative?</h2>
+  <p>Join organizations already using Social Radar to monitor, analyze, and act on what matters.</p>
+  <a href="mailto:contact@socialradar.id" class="btn-primary">Get in Touch</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <img src="assets/logo-v2.png" alt="Social Radar" />
+  <p class="footer-tagline">Listen. Analyze. Act.</p>
+  <p>Social Radar &copy; 2026. All rights reserved.</p>
+</footer>
+
+<script>
+  function showTab(index) {
+    document.querySelectorAll('.screenshot-img').forEach((img, i) => {
+      img.classList.toggle('active', i === index);
+    });
+    document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+      btn.classList.toggle('active', i === index);
+    });
+  }
+</script>
+
+<!-- TWEAKS PANEL -->
+<div class="twk-panel" id="twkPanel">
+  <div class="twk-hd">
+    <span>Tweaks</span>
+    <button class="twk-x" id="twkClose" aria-label="Close tweaks">✕</button>
+  </div>
+  <div class="twk-body">
+    <div class="twk-row">
+      <div class="twk-lbl"><span>Menu spacing</span><span class="twk-val" id="navGapVal">32px</span></div>
+      <input type="range" class="twk-slider" id="navGapSlider" min="4" max="240" step="4" value="32" />
+    </div>
+    <p class="twk-hint">Lower values pull the menu links closer to the center logo. Higher values spread them toward the edges.</p>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const DEFAULTS = /*EDITMODE-BEGIN*/{ "navGap": 32 }/*EDITMODE-END*/;
+    const panel = document.getElementById('twkPanel');
+    const slider = document.getElementById('navGapSlider');
+    const valLabel = document.getElementById('navGapVal');
+
+    function apply(v) {
+      document.documentElement.style.setProperty('--nav-gap', v + 'px');
+      slider.value = v;
+      valLabel.textContent = v + 'px';
+    }
+    apply(DEFAULTS.navGap);
+
+    slider.addEventListener('input', function () {
+      const v = Number(slider.value);
+      apply(v);
+      window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { navGap: v } }, '*');
+    });
+
+    document.getElementById('twkClose').addEventListener('click', function () {
+      panel.classList.remove('open');
+      window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*');
+    });
+
+    window.addEventListener('message', function (e) {
+      const t = e && e.data && e.data.type;
+      if (t === '__activate_edit_mode') panel.classList.add('open');
+      else if (t === '__deactivate_edit_mode') panel.classList.remove('open');
+    });
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+  })();
+</script>
+
+</body>
+</html>
